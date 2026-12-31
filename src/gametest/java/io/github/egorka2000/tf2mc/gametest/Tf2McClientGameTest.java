@@ -30,6 +30,7 @@ import io.github.egorka2000.tf2mc.sourcemodel.TinyModel;
 import io.github.egorka2000.tf2mc.sourcemodel.TinyTexture;
 import io.github.egorka2000.tf2mc.weapon.Pistol;
 import io.github.egorka2000.tf2mc.weapon.RocketLauncher;
+import io.github.egorka2000.tf2mc.weapon.Scattergun;
 import io.github.egorka2000.tf2mc.weapon.Shotgun;
 import io.github.egorka2000.tf2mc.weapon.Shovel;
 import io.github.egorka2000.tf2mc.weapon.WeaponAction;
@@ -735,6 +736,8 @@ public class Tf2McClientGameTest implements FabricClientGameTest {
 		context.waitTicks(30);
 		int clip = context.computeOnClient(client -> Pistol.WEAPON.ammo(client.player).clip());
 		context.getInput().releaseKey(options -> options.keyUse);
+		// Обратно на первую ячейку: у следующего класса в ней основное оружие, и к проверкам оно уже достано.
+		selectWeapon(context, Scattergun.ITEM);
 		context.waitTicks(5);
 
 		if (clip > 3) {
