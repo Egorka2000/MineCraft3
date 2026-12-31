@@ -210,4 +210,11 @@ class MagazineTest {
 		assertEquals(3, state.clip());
 		assertEquals(0, state.reserve());
 	}
+
+	@Test
+	void scoutWeaponsMatchVerifiedNumbers() {
+		// docs/05-sources.md: обрез 6 / 32, 0,625 с, 0,7 с и 0,5 с; пистолет 12 / 36, 0,15 с, 1,005 с на обойму.
+		assertEquals(new Magazine.Rules(6, 32, 13, 14, 10, 10, false), Magazine.Rules.SCATTERGUN);
+		assertEquals(new Magazine.Rules(12, 36, 3, 20, 20, 10, true), Magazine.Rules.PISTOL);
+	}
 }

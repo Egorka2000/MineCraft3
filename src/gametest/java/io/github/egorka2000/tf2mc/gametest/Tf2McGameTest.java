@@ -25,10 +25,13 @@ import io.github.egorka2000.tf2mc.movement.SpeedometerToggle;
 import io.github.egorka2000.tf2mc.team.TeamSpawns;
 import io.github.egorka2000.tf2mc.team.Teams;
 import io.github.egorka2000.tf2mc.team.TfTeam;
+import io.github.egorka2000.tf2mc.weapon.Bat;
 import io.github.egorka2000.tf2mc.weapon.ClipWeapon;
+import io.github.egorka2000.tf2mc.weapon.Pistol;
 import io.github.egorka2000.tf2mc.weapon.RocketBlast;
 import io.github.egorka2000.tf2mc.weapon.RocketEntity;
 import io.github.egorka2000.tf2mc.weapon.RocketLauncher;
+import io.github.egorka2000.tf2mc.weapon.Scattergun;
 import io.github.egorka2000.tf2mc.weapon.Shotgun;
 import io.github.egorka2000.tf2mc.weapon.Shovel;
 import io.github.egorka2000.tf2mc.weapon.Tf2Weapons;
@@ -1266,14 +1269,18 @@ public class Tf2McGameTest {
 			}
 
 			check(RocketLauncher.ammo(player) == null && Shotgun.WEAPON.ammo(player) == null, "у Scout остался боезапас Soldier");
+			checkScoutWeapons(player);
 
 			// Scout после смерти остаётся Scout и без оружия Soldier.
 			player = server.getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
 			check(PlayerClasses.get(player).orElse(null) == TfClass.SCOUT, "класс Scout потерян после перерождения");
 			check(!player.getInventory().contains(stack -> stack.is(RocketLauncher.ITEM)), "Scout возродился с ракетницей");
+			checkScoutWeapons(player);
 
 			run(server.createCommandSourceStack(), "class soldier " + name);
 			check(player.getInventory().contains(stack -> stack.is(RocketLauncher.ITEM)), "ракетница не выдана при возвращении к Soldier");
+			check(!player.getInventory().contains(stack -> stack.is(Scattergun.ITEM) || stack.is(Pistol.ITEM) || stack.is(Bat.ITEM)),
+					"у Soldier осталось оружие Scout");
 			check(player.getMaxHealth() == 200.0f, "здоровье после возвращения к Soldier: " + player.getMaxHealth());
 		} finally {
 			run(server.createCommandSourceStack(), "class vanilla " + name);
@@ -1281,6 +1288,105 @@ public class Tf2McGameTest {
 		}
 
 		helper.succeed();
+	}
+
+	private static void checkScoutWeapons(ServerPlayer player) {
+		for (Item item : new Item[] {Scattergun.ITEM, Pistol.ITEM, Bat.ITEM}) {
+			check(player.getInventory().countItem(item) == 1, "Scout без своего оружия: " + item);
+		}
+
+		checkAmmo(Scattergun.WEAPON, player, 6, 32, "обреза после выдачи");
+		checkAmmo(Pistol.WEAPON, player, 12, 36, "пистолета после выдачи");
+	}
+
+	// Шаг 14б: урон обреза, пистолета и биты вблизи; пистолет меняет обойму целиком.
+	@GameTest
+	public void scoutWeaponsDealTheirDamage(GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		String name = "tf2mc-scout-a";
+		String targetName = "tf2mc-scout-b";
+		ServerPlayer player = joinTestPlayer(helper, name);
+		ServerPlayer target = joinTestPlayer(helper, targetName);
+		// Высоко над площадкой: на линии огня нет блоков и игроков из соседних тестов.
+		Vec3 spot = helper.absoluteVec(new Vec3(1.5, 20.0, 1.5));
+
+		try {
+			for (ServerPlayer each : new ServerPlayer[] {player, target}) {
+				each.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+				each.setGameMode(GameType.SURVIVAL);
+			}
+
+			run(server.createCommandSourceStack(), "class scout " + name);
+			run(server.createCommandSourceStack(), "class soldier " + targetName);
+			run(server.createCommandSourceStack(), "team red " + name);
+			run(server.createCommandSourceStack(), "team blu " + targetName);
+			player.setPos(spot);
+			target.setPos(spot.add(0.0, 0.0, 2.0));
+			player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
+
+			// Обрез в двух блоках (90 u): 60 × (1,75 − 0,75 × 90 / 512) = 97,09.
+			select(player, Scattergun.ITEM);
+			tickWeapons(server, 1);
+			tickWeapons(server, 10);
+			check(Scattergun.WEAPON.fire(player), "выстрел из обреза не прошёл");
+			checkNear("здоровье после обреза в двух блоках", 200.0 - 97.09, target.getHealth(), 0.05);
+			tickWeapons(server, 13 + 13);
+			checkAmmo(Scattergun.WEAPON, player, 5, 32, "обреза за тик до первого патрона");
+			tickWeapons(server, 1);
+			checkAmmo(Scattergun.WEAPON, player, 6, 31, "обреза после первого патрона");
+
+			// Пистолет: первая пуля точно в прицел, 15 × (1,5 − 0,5 × 90 / 512) = 21,18; темп — 3 тика.
+			target.setHealth(200.0f);
+			select(player, Pistol.ITEM);
+			tickWeapons(server, 1);
+			tickWeapons(server, 10);
+			check(Pistol.WEAPON.fire(player), "выстрел из пистолета не прошёл");
+			checkNear("здоровье после пистолета в двух блоках", 200.0 - 21.18, target.getHealth(), 0.05);
+			tickWeapons(server, 2);
+			check(!Pistol.WEAPON.fire(player), "пистолет выстрелил раньше паузы");
+			tickWeapons(server, 1);
+			check(Pistol.WEAPON.fire(player), "пистолет не выстрелил после паузы");
+			tickWeapons(server, 3 + 19);
+			checkAmmo(Pistol.WEAPON, player, 10, 36, "пистолета за тик до конца перезарядки");
+			tickWeapons(server, 1);
+			checkAmmo(Pistol.WEAPON, player, 12, 34, "пистолета после перезарядки");
+
+			// Бита: 35 урона через 4 тика после замаха, следующий замах — через 10.
+			target.setHealth(200.0f);
+			target.setPos(spot.add(0.0, 0.0, 0.9));
+			player.setYRot(0.0F);
+			player.setXRot(0.0F);
+			select(player, Bat.ITEM);
+			check(!Bat.WEAPON.swing(player), "замах прошёл, пока бита доставалась");
+			tickBat(server, 10);
+			check(Bat.WEAPON.swing(player), "замах битой не прошёл");
+			tickBat(server, 4);
+			checkNear("здоровье после удара битой", 200.0 - 35.0, target.getHealth(), 0.01);
+			tickBat(server, 5);
+			check(!Bat.WEAPON.swing(player), "замах битой прошёл раньше паузы");
+			tickBat(server, 1);
+			check(Bat.WEAPON.swing(player), "второй замах битой не прошёл");
+
+			// Снятие класса забирает всё.
+			run(server.createCommandSourceStack(), "class vanilla " + name);
+			check(!player.getInventory().contains(stack -> stack.is(Scattergun.ITEM) || stack.is(Pistol.ITEM) || stack.is(Bat.ITEM)),
+					"оружие Scout осталось после снятия класса");
+			check(Scattergun.WEAPON.ammo(player) == null && Pistol.WEAPON.ammo(player) == null, "боезапас Scout остался после снятия класса");
+		} finally {
+			for (ServerPlayer each : new ServerPlayer[] {player, target}) {
+				run(server.createCommandSourceStack(), "class vanilla " + each.getScoreboardName());
+				server.getScoreboard().removePlayerFromTeam(each.getScoreboardName());
+				server.getPlayerList().remove(each);
+			}
+		}
+
+		helper.succeed();
+	}
+
+	private static void tickBat(MinecraftServer server, int ticks) {
+		for (int i = 0; i < ticks; i++) {
+			Bat.WEAPON.tick(server);
+		}
 	}
 
 	private static void tickShovel(MinecraftServer server, int ticks) {

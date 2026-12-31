@@ -5,6 +5,7 @@
 	"client": [
 		"EntityRenderDispatcherMixin",
 		"FirstPersonHandsAndItemsRendererMixin",
+		"MinecraftMixin",
 		"SoundBufferLibraryMixin",
 		"SoundManagerMixin",
 		"SoundPreparationsMixin"

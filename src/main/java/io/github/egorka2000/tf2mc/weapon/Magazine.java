@@ -46,6 +46,18 @@ public record Magazine(int clip, int reserve, int fireCooldown, int reloadTicks,
 		 */
 		public static final Rules SHOTGUN = new Rules(6, 32, 13, 20, 10, 10, false);
 
+		/**
+		 * Обрез Scout: обойма 6, запас 32, выстрел раз в 0,625 с (13 тиков, как у дробовика), первый
+		 * патрон заряжается 0,7 с, следующие по 0,5 с. Источник — docs/05-sources.md.
+		 */
+		public static final Rules SCATTERGUN = new Rules(6, 32, 13, 14, 10, 10, false);
+
+		/**
+		 * Пистолет Scout: обойма 12, запас 36, выстрел раз в 0,15 с, вся обойма меняется за
+		 * 1,005 с (20 тиков). Источник — docs/05-sources.md.
+		 */
+		public static final Rules PISTOL = new Rules(12, 36, 3, 20, 20, 10, true);
+
 		/** Полная обойма и полный запас. */
 		public Magazine full() {
 			return new Magazine(clipSize, reserveSize, 0, 0, 0);

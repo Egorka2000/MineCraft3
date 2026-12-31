@@ -32,8 +32,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Выстрел с мгновенным попаданием, по лучам от глаз: дробь и пули. Общий для дробовика, обреза и
- * пистолета; числа у каждого свои ({@link Shot}). Первая дробина летит точно в прицел
- * ({@link PelletSpread}), урон падает с расстоянием ({@link ExplosionMath#rangeMultiplier}).
+ * пистолета; числа у каждого свои ({@link Shot}). Разброс — {@link PelletSpread}, урон падает с расстоянием ({@link ExplosionMath#rangeMultiplier}).
  */
 public final class Hitscan {
 	/** Дальность луча, u: дальше дробь не летит. */
@@ -56,8 +55,10 @@ public final class Hitscan {
 	/**
 	 * Выстрел. Урон всех дробин по одной цели складывается и наносится разом: одно попадание,
 	 * один звук урона. Ванильного отбрасывания у этого типа урона нет.
+	 *
+	 * @param firstAccurate летит ли первая дробина точно в прицел
 	 */
-	static void shoot(ServerPlayer player, Shot shot) {
+	static void shoot(ServerPlayer player, Shot shot, boolean firstAccurate) {
 		ServerLevel level = player.level();
 		double unitsPerBlock = Tf2Mc.config().current().unitsPerBlock();
 		Vec3 eye = player.getEyePosition();
@@ -69,7 +70,7 @@ public final class Hitscan {
 		Map<LivingEntity, Double> damage = new LinkedHashMap<>();
 		Set<BlockPos> struck = new HashSet<>();
 
-		for (double[] offset : PelletSpread.offsets(shot.pellets(), shot.spread(), player.getRandom()::nextDouble)) {
+		for (double[] offset : PelletSpread.offsets(shot.pellets(), shot.spread(), firstAccurate, player.getRandom()::nextDouble)) {
 			Vec3 direction = forward.add(right.scale(offset[0])).add(up.scale(offset[1])).normalize();
 			HitResult hit = trace(level, player, eye, eye.add(direction.scale(range)));
 

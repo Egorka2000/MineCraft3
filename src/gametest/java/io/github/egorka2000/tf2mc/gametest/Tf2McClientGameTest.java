@@ -28,6 +28,7 @@ import io.github.egorka2000.tf2mc.client.model.PropModels;
 import io.github.egorka2000.tf2mc.config.ConfigManager;
 import io.github.egorka2000.tf2mc.sourcemodel.TinyModel;
 import io.github.egorka2000.tf2mc.sourcemodel.TinyTexture;
+import io.github.egorka2000.tf2mc.weapon.Pistol;
 import io.github.egorka2000.tf2mc.weapon.RocketLauncher;
 import io.github.egorka2000.tf2mc.weapon.Shotgun;
 import io.github.egorka2000.tf2mc.weapon.Shovel;
@@ -413,7 +414,9 @@ public class Tf2McClientGameTest implements FabricClientGameTest {
 	 * заглушка. Опечатка в sounds.json дала бы тишину без единой ошибки.
 	 */
 	private static void assertSoundsHavePlaceholders(ClientGameTestContext context) {
-		for (String sound : new String[] {"weapon_rpg.single", "weapon_rpg.reload", "weapon_shotgun.single", "weapon_shotgun.reload", "weapon_shovel.miss", "weapon_shovel.hitworld", "weapon_shovel.hitflesh", "baseexplosioneffect.sound", "healthkit.touch", "ammopack.touch", "item.materialize", "regenerate.touch"}) {
+		for (String sound : new String[] {"weapon_rpg.single", "weapon_rpg.reload", "weapon_shotgun.single", "weapon_shotgun.reload", "weapon_shovel.miss", "weapon_shovel.hitworld", "weapon_shovel.hitflesh",
+				"weapon_scatter_gun.single", "weapon_scatter_gun.worldreload", "weapon_pistol.single", "weapon_pistol.worldreload", "weapon_bat.miss", "weapon_baseballbat.hitworld", "weapon_baseballbat.hitflesh",
+				"baseexplosioneffect.sound", "healthkit.touch", "ammopack.touch", "item.materialize", "regenerate.touch"}) {
 			String file = soundBehind(context, sound);
 
 			if (file == null || file.equals("minecraft:empty") || file.equals("minecraft:intentionally_empty")) {
@@ -653,6 +656,7 @@ public class Tf2McClientGameTest implements FabricClientGameTest {
 			server.runCommand("tf2 class scout @p");
 			context.waitTicks(2);
 			assertDrawnByMod(context, "Scout без своей модели в паке", false);
+			assertPistolFiresWhileHeld(context);
 			server.runCommand("tf2 class soldier @p");
 			context.waitTicks(10);
 
@@ -717,6 +721,24 @@ public class Tf2McClientGameTest implements FabricClientGameTest {
 		if (context.computeOnClient(client -> ClassModels.isSourceModel() || ClassModels.rocket().isPresent()
 				|| PropModels.forBlock(Tf2Blocks.SMALL_HEALTH_KIT).isPresent())) {
 			throw new AssertionError("модель TF2 осталась после выключения пака");
+		}
+	}
+
+	/**
+	 * Удержанная правая кнопка: пистолет стреляет раз в 3 тика, а не раз в 4, как повторяет нажатие игра.
+	 * За 30 тиков — 10 выстрелов; при повторе раз в 4 тика их было бы не больше 8.
+	 */
+	private static void assertPistolFiresWhileHeld(ClientGameTestContext context) {
+		selectWeapon(context, Pistol.ITEM);
+		context.waitTicks(15);
+		context.getInput().holdKey(options -> options.keyUse);
+		context.waitTicks(30);
+		int clip = context.computeOnClient(client -> Pistol.WEAPON.ammo(client.player).clip());
+		context.getInput().releaseKey(options -> options.keyUse);
+		context.waitTicks(5);
+
+		if (clip > 3) {
+			throw new AssertionError("пистолет стреляет медленнее раза в 3 тика: за 30 тиков в обойме осталось " + clip + " из 12");
 		}
 	}
 

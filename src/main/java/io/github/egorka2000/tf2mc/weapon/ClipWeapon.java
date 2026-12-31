@@ -38,8 +38,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
- * Оружие с обоймой и запасом: ракетница, дробовик. Предмет, боезапас, паузы, перезарядка по одному
- * патрону и доставание — общие; чем стреляет оружие, задаёт {@code shoot}. Правила обоймы — в
+ * Оружие с обоймой и запасом: ракетница, дробовик, обрез, пистолет. Предмет, боезапас, паузы,
+ * перезарядка и доставание — общие; чем стреляет оружие, задаёт {@code shoot}. Правила обоймы — в
  * {@link Magazine}.
  *
  * <p>Боезапас принадлежит игроку, а не предмету: обойма и запас лежат в данных игрока,
@@ -204,12 +204,13 @@ public final class ClipWeapon {
 
 				store(player, next);
 
-				// Обойма выросла: в неё только что зарядили патрон.
-				if (next.clip() > magazine.clip()) {
+				WeaponAction reload = WeaponAction.reload(magazine, next);
+
+				// По патрону: обойма выросла — патрон только что зарядили. Вся обойма разом: звук длится
+				// всю перезарядку и звучит с её начала.
+				if (rules.wholeClip() ? reload == WeaponAction.RELOAD_START : next.clip() > magazine.clip()) {
 					play(player, reloadSound);
 				}
-
-				WeaponAction reload = WeaponAction.reload(magazine, next);
 
 				if (reload != null) {
 					Tf2Networking.weaponAction(player, reload);

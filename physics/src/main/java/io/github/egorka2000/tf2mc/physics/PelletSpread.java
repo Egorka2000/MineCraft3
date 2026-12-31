@@ -22,9 +22,17 @@ public final class PelletSpread {
 	 * @return по паре (x, y) на дробину; первая — (0, 0)
 	 */
 	public static double[][] offsets(int pellets, double spread, DoubleSupplier random) {
+		return offsets(pellets, spread, true, random);
+	}
+
+	/**
+	 * То же, но точность первой дробины задаёт вызывающий: у пистолета в прицел летит только пуля
+	 * после паузы в стрельбе, остальные разбрасываются.
+	 */
+	public static double[][] offsets(int pellets, double spread, boolean firstAccurate, DoubleSupplier random) {
 		double[][] out = new double[pellets][2];
 
-		for (int i = 1; i < pellets; i++) {
+		for (int i = firstAccurate ? 1 : 0; i < pellets; i++) {
 			out[i][0] = (random.getAsDouble() - 0.5 + random.getAsDouble() - 0.5) * spread;
 			out[i][1] = (random.getAsDouble() - 0.5 + random.getAsDouble() - 0.5) * spread;
 		}

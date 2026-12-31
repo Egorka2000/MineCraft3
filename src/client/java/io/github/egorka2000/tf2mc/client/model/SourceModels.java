@@ -229,11 +229,21 @@ public final class SourceModels {
 
 		if (animations.isPresent()) {
 			for (String weapon : weapons) {
-				mesh(resources, textureManager, weapon, scale, textures).ifPresent(mesh -> weaponMeshes.put(weapon, mesh));
+				mesh(resources, textureManager, weaponFile(resources, weapon), scale, textures).ifPresent(mesh -> weaponMeshes.put(weapon, mesh));
 			}
 		}
 
 		return Optional.of(new PlayerMesh(body.get(), animations, Map.copyOf(weaponMeshes)));
+	}
+
+	/**
+	 * Где в паке лежит модель оружия. У одного оружия TF2 файлы в своей папке ({@code c_shotgun/c_shotgun}),
+	 * у другого — прямо в {@code c_models}; скрипт пака берёт оба вида, здесь тоже подходит любой.
+	 */
+	private static String weaponFile(ResourceManager resources, String weapon) {
+		int name = weapon.lastIndexOf('/');
+		String flat = weapon.substring(0, weapon.lastIndexOf('/', name - 1)) + weapon.substring(name);
+		return read(resources, weapon + ".mdl").isEmpty() && read(resources, flat + ".mdl").isPresent() ? flat : weapon;
 	}
 
 	/** Предмет со своими анимациями внутри того же файла MDL: аптечки, патроны, шкаф пополнения. */

@@ -24,6 +24,9 @@ public record Swing(int cooldown, int hitIn) {
 	public record Rules(int interval, int hitDelay, int deployTicks) {
 		/** Лопата: удар раз в 0,8 с, через 0,2 с после замаха; достаётся 0,5 с. Источник — docs/05-sources.md. */
 		public static final Rules SHOVEL = new Rules(16, 4, 10);
+
+		/** Бита: удар раз в 0,5 с, через 0,2 с после замаха; достаётся 0,5 с. Источник — docs/05-sources.md. */
+		public static final Rules BAT = new Rules(10, 4, 10);
 	}
 
 	/** Итог тика: новое состояние и пришёлся ли на этот тик удар. */

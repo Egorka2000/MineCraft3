@@ -37,6 +37,6 @@ public final class Shotgun {
 
 	/** Выстрел дробью. */
 	static void shoot(ServerPlayer player) {
-		Hitscan.shoot(player, SHOT);
+		Hitscan.shoot(player, SHOT, true);
 	}
 }

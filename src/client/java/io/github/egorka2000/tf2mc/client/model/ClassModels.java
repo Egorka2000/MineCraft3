@@ -83,11 +83,11 @@ public final class ClassModels {
 		PropModels.reload(resources, textureManager, Tf2Mc.config().current().unitsPerBlock(), sourceTextures);
 		rocket = SourceModels.loadMesh(resources, textureManager, SourceModels.ROCKET, Tf2Mc.config().current().unitsPerBlock(), sourceTextures)
 				.map(SourceModels.Prop::new);
-		List<String> weapons = WeaponViews.ALL.stream().map(WeaponView::model).toList();
 		viewModels.clear();
 		Map<TfClass, SourceModels.PlayerMesh> meshes = new EnumMap<>(TfClass.class);
 
 		for (TfClass tfClass : TfClass.values()) {
+			List<String> weapons = WeaponViews.models(tfClass);
 			SourceModels.load(resources, textureManager, SourceModels.playerModel(tfClass), weapons, Tf2Mc.config().current().unitsPerBlock(), sourceTextures)
 					.ifPresent(mesh -> meshes.put(tfClass, mesh));
 			// Руки без анимаций не нужны: в паке до 2026-10-17 файла анимаций рук нет.
