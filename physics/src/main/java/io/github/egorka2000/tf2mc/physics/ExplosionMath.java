@@ -46,6 +46,9 @@ public final class ExplosionMath {
 	/** Множитель урона пули в упор (дробовик). */
 	public static final double RANGE_NEAR_BULLET = 1.5;
 
+	/** Множитель урона дробины в упор у обреза (Scattergun). */
+	public static final double RANGE_NEAR_SCATTERGUN = 1.75;
+
 	/** Наименьший множитель урона по расстоянию: на {@link #RANGE_FAR_DISTANCE} и дальше. */
 	public static final double RANGE_FAR = 0.528;
 

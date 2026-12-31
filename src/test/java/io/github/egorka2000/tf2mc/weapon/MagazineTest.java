@@ -180,4 +180,41 @@ class MagazineTest {
 	void negativeStateIsRejected() {
 		assertThrows(IllegalArgumentException.class, () -> new Magazine(-1, 0, 0, 0, 0));
 	}
+
+	/** Выдуманные числа: проверяется правило, а не оружие. */
+	private static final Magazine.Rules WHOLE = new Magazine.Rules(5, 9, 2, 4, 4, 10, true);
+
+	@Test
+	void wholeClipReloadFillsAtOnce() {
+		Magazine state = new Magazine(1, 9, 0, 0, 0);
+
+		for (int i = 0; i < 4; i++) {
+			assertEquals(1, state.clip());
+			state = state.tick(WHOLE);
+		}
+
+		// Вся обойма разом: из запаса ушло ровно недостающее.
+		assertEquals(5, state.clip());
+		assertEquals(5, state.reserve());
+		assertEquals(WeaponAction.RELOAD_END, WeaponAction.reload(state, state.tick(WHOLE)));
+	}
+
+	@Test
+	void wholeClipReloadTakesWhatIsLeft() {
+		Magazine state = new Magazine(1, 2, 0, 0, 0);
+
+		for (int i = 0; i < 20; i++) {
+			state = state.tick(WHOLE);
+		}
+
+		assertEquals(3, state.clip());
+		assertEquals(0, state.reserve());
+	}
+
+	@Test
+	void scoutWeaponsMatchVerifiedNumbers() {
+		// docs/05-sources.md: обрез 6 / 32, 0,625 с, 0,7 с и 0,5 с; пистолет 12 / 36, 0,15 с, 1,005 с на обойму.
+		assertEquals(new Magazine.Rules(6, 32, 13, 14, 10, 10, false), Magazine.Rules.SCATTERGUN);
+		assertEquals(new Magazine.Rules(12, 36, 3, 20, 20, 10, true), Magazine.Rules.PISTOL);
+	}
 }

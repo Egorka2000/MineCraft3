@@ -102,4 +102,13 @@ class ViewModelsTest {
 		// tan(35°) / tan(atan(tan(27°)·0,75)) ≈ 0,7002 / 0,3821.
 		assertEquals(1.8325F, ViewModelRenderer.stretch(), 1e-3F);
 	}
+
+	@Test
+	void wholeClipReloadPlaysOnceThenIdle() {
+		WeaponView pistol = new WeaponView(null, WeaponView.SECONDARY, "pistol", "p_draw", "p_idle", "p_fire", "p_reload", "p_idle", null);
+		ToDoubleFunction<String> duration = Map.of("p_draw", 0.5, "p_idle", 2.0, "p_fire", 0.4, "p_reload", 1.0)::get;
+
+		assertFrame("p_reload", 0.5F, ViewModels.choose(pistol, WeaponAction.RELOAD_START, 0.5F, false, 0, 1.0F, duration));
+		assertFrame("p_idle", 0.5F, ViewModels.choose(pistol, WeaponAction.RELOAD_END, 0.1F, false, 0, 1.0F, duration));
+	}
 }

@@ -62,6 +62,69 @@
 			}
 		]
 	},
+	"weapon_scatter_gun.single": {
+		"subtitle": "subtitles.tf2mc.weapon_scatter_gun.single",
+		"sounds": [
+			{
+				"name": "minecraft:item.crossbow.shoot",
+				"type": "event"
+			}
+		]
+	},
+	"weapon_scatter_gun.worldreload": {
+		"subtitle": "subtitles.tf2mc.weapon_scatter_gun.worldreload",
+		"sounds": [
+			{
+				"name": "minecraft:item.crossbow.loading_middle",
+				"type": "event"
+			}
+		]
+	},
+	"weapon_pistol.single": {
+		"subtitle": "subtitles.tf2mc.weapon_pistol.single",
+		"sounds": [
+			{
+				"name": "minecraft:item.crossbow.shoot",
+				"type": "event"
+			}
+		]
+	},
+	"weapon_pistol.worldreload": {
+		"subtitle": "subtitles.tf2mc.weapon_pistol.worldreload",
+		"sounds": [
+			{
+				"name": "minecraft:item.crossbow.loading_end",
+				"type": "event"
+			}
+		]
+	},
+	"weapon_bat.miss": {
+		"subtitle": "subtitles.tf2mc.weapon_bat.miss",
+		"sounds": [
+			{
+				"name": "minecraft:entity.player.attack.sweep",
+				"type": "event"
+			}
+		]
+	},
+	"weapon_baseballbat.hitworld": {
+		"subtitle": "subtitles.tf2mc.weapon_baseballbat.hitworld",
+		"sounds": [
+			{
+				"name": "minecraft:entity.player.attack.nodamage",
+				"type": "event"
+			}
+		]
+	},
+	"weapon_baseballbat.hitflesh": {
+		"subtitle": "subtitles.tf2mc.weapon_baseballbat.hitflesh",
+		"sounds": [
+			{
+				"name": "minecraft:entity.player.attack.strong",
+				"type": "event"
+			}
+		]
+	},
 	"baseexplosioneffect.sound": {
 		"subtitle": "subtitles.tf2mc.baseexplosioneffect.sound",
 		"sounds": [

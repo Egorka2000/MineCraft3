@@ -94,7 +94,7 @@ public final class ViewModels {
 					return loop(view.reloadLoop(), since, duration);
 				}
 				case RELOAD_END -> {
-					if (since < duration.applyAsDouble(view.reloadFinish())) {
+					if (view.reloadFinish() != null && since < duration.applyAsDouble(view.reloadFinish())) {
 						return once(view.reloadFinish(), since, duration);
 					}
 				}

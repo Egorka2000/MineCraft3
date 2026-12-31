@@ -1,6 +1,7 @@
 package io.github.egorka2000.tf2mc.client.model;
 
 import java.util.List;
+import java.util.Locale;
 
 import io.github.egorka2000.tf2mc.sourcemodel.AnimationSet;
 
@@ -12,6 +13,15 @@ import io.github.egorka2000.tf2mc.sourcemodel.AnimationSet;
 public final class ViewModelSounds {
 	private String sequence;
 	private float cycle;
+
+	/**
+	 * Звук заряжания: его играет сервер, и слышат все; из анимации рук он прозвучал бы дважды.
+	 * У TF2 такие звуки называются {@code <оружие>.Reload}, {@code <оружие>.WorldReload}.
+	 */
+	static boolean isReload(String name) {
+		String event = name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+		return event.startsWith("reload") || event.startsWith("worldreload");
+	}
 
 	/**
 	 * Звуковые события, пройденные с прошлого кадра. Новая последовательность звучит с начала;

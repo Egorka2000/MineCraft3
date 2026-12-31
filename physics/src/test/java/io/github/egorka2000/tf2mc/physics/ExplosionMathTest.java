@@ -146,4 +146,11 @@ class ExplosionMathTest {
 		assertEquals(50.0, ExplosionMath.selfDamage(50.0, false), 1e-9);
 		assertEquals(30.0, ExplosionMath.selfDamage(50.0, true), 1e-9);
 	}
+
+	@Test
+	void scattergunRangeMultiplierMatchesTable() {
+		// TF2 Wiki, Scattergun: дробина 6 урона — 10,5 в упор, 3,168 вдали.
+		assertEquals(10.5, 6.0 * ExplosionMath.rangeMultiplier(0.0, ExplosionMath.RANGE_NEAR_SCATTERGUN), 1e-9);
+		assertEquals(3.168, 6.0 * ExplosionMath.rangeMultiplier(1024.0, ExplosionMath.RANGE_NEAR_SCATTERGUN), 1e-9);
+	}
 }

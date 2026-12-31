@@ -40,6 +40,27 @@ public final class Tf2Sounds {
 	/** Лопата ударила игрока или моба. */
 	public static final SoundEvent SHOVEL_HIT_FLESH = register("weapon_shovel.hitflesh");
 
+	/** Выстрел из обреза. */
+	public static final SoundEvent SCATTERGUN_SHOOT = register("weapon_scatter_gun.single");
+
+	/** В обрез заряжен патрон. */
+	public static final SoundEvent SCATTERGUN_RELOAD = register("weapon_scatter_gun.worldreload");
+
+	/** Выстрел из пистолета. */
+	public static final SoundEvent PISTOL_SHOOT = register("weapon_pistol.single");
+
+	/** Пистолет перезаряжается. */
+	public static final SoundEvent PISTOL_RELOAD = register("weapon_pistol.worldreload");
+
+	/** Взмах битой. */
+	public static final SoundEvent BAT_MISS = register("weapon_bat.miss");
+
+	/** Бита ударила по блоку. */
+	public static final SoundEvent BAT_HIT_WORLD = register("weapon_baseballbat.hitworld");
+
+	/** Бита ударила игрока или моба. */
+	public static final SoundEvent BAT_HIT_FLESH = register("weapon_baseballbat.hitflesh");
+
 	/** Взрыв ракеты. */
 	public static final SoundEvent ROCKET_EXPLODE = register("baseexplosioneffect.sound");
 

@@ -43,8 +43,10 @@ public final class SourceModels {
 	/** Оружие Soldier в руках, от третьего лица. */
 	public static final String ROCKET_LAUNCHER = "models/weapons/c_models/c_rocketlauncher/c_rocketlauncher";
 
-	/** Руки Soldier от первого лица; анимации — в подключённом {@code c_soldier_animations.mdl}. */
-	public static final String SOLDIER_ARMS = "models/weapons/c_models/c_soldier_arms";
+	/** Руки класса от первого лица; анимации — в подключённом {@code c_<класс>_animations.mdl}. */
+	public static String arms(TfClass tfClass) {
+		return "models/weapons/c_models/c_" + tfClass.id() + "_arms";
+	}
 
 	/** Ракета Soldier в полёте. */
 	public static final String ROCKET = "models/weapons/w_models/w_rocket";
@@ -227,11 +229,21 @@ public final class SourceModels {
 
 		if (animations.isPresent()) {
 			for (String weapon : weapons) {
-				mesh(resources, textureManager, weapon, scale, textures).ifPresent(mesh -> weaponMeshes.put(weapon, mesh));
+				mesh(resources, textureManager, weaponFile(resources, weapon), scale, textures).ifPresent(mesh -> weaponMeshes.put(weapon, mesh));
 			}
 		}
 
 		return Optional.of(new PlayerMesh(body.get(), animations, Map.copyOf(weaponMeshes)));
+	}
+
+	/**
+	 * Где в паке лежит модель оружия. У одного оружия TF2 файлы в своей папке ({@code c_shotgun/c_shotgun}),
+	 * у другого — прямо в {@code c_models}; скрипт пака берёт оба вида, здесь тоже подходит любой.
+	 */
+	private static String weaponFile(ResourceManager resources, String weapon) {
+		int name = weapon.lastIndexOf('/');
+		String flat = weapon.substring(0, weapon.lastIndexOf('/', name - 1)) + weapon.substring(name);
+		return read(resources, weapon + ".mdl").isEmpty() && read(resources, flat + ".mdl").isPresent() ? flat : weapon;
 	}
 
 	/** Предмет со своими анимациями внутри того же файла MDL: аптечки, патроны, шкаф пополнения. */

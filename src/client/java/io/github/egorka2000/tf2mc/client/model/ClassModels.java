@@ -46,15 +46,15 @@ public final class ClassModels {
 	/** Модель ракеты TF2 из расширительного пака; пусто — ракета невидима. */
 	private static Optional<SourceModels.Prop> rocket = Optional.empty();
 
-	/** Руки и оружие от первого лица из расширительного пака; пусто — руки рисует игра. */
-	private static Optional<SourceModels.PlayerMesh> viewModel = Optional.empty();
+	/** Руки классов и оружие от первого лица из расширительного пака; класса нет — руки рисует игра. */
+	private static final Map<TfClass, SourceModels.PlayerMesh> viewModels = new EnumMap<>(TfClass.class);
 
 	private ClassModels() {
 	}
 
-	/** Руки Soldier с ракетницей от первого лица, если они есть в паке вместе с анимациями. */
-	public static Optional<SourceModels.PlayerMesh> viewModel() {
-		return viewModel;
+	/** Руки класса с оружием от первого лица, если они есть в паке вместе с анимациями. */
+	public static Optional<SourceModels.PlayerMesh> viewModel(TfClass tfClass) {
+		return Optional.ofNullable(viewModels.get(tfClass));
 	}
 
 	/** Модель ракеты TF2, если расширительный пак подключён. */
@@ -83,15 +83,17 @@ public final class ClassModels {
 		PropModels.reload(resources, textureManager, Tf2Mc.config().current().unitsPerBlock(), sourceTextures);
 		rocket = SourceModels.loadMesh(resources, textureManager, SourceModels.ROCKET, Tf2Mc.config().current().unitsPerBlock(), sourceTextures)
 				.map(SourceModels.Prop::new);
-		// Руки без анимаций не нужны: в паке до 2026-10-17 файла анимаций рук нет.
-		List<String> weapons = WeaponViews.ALL.stream().map(WeaponView::model).toList();
-		viewModel = SourceModels.load(resources, textureManager, SourceModels.SOLDIER_ARMS, weapons,
-				Tf2Mc.config().current().unitsPerBlock(), sourceTextures).filter(arms -> arms.animations().isPresent() && !arms.weapons().isEmpty());
+		viewModels.clear();
 		Map<TfClass, SourceModels.PlayerMesh> meshes = new EnumMap<>(TfClass.class);
 
 		for (TfClass tfClass : TfClass.values()) {
+			List<String> weapons = WeaponViews.models(tfClass);
 			SourceModels.load(resources, textureManager, SourceModels.playerModel(tfClass), weapons, Tf2Mc.config().current().unitsPerBlock(), sourceTextures)
 					.ifPresent(mesh -> meshes.put(tfClass, mesh));
+			// Руки без анимаций не нужны: в паке до 2026-10-17 файла анимаций рук нет.
+			SourceModels.load(resources, textureManager, SourceModels.arms(tfClass), weapons, Tf2Mc.config().current().unitsPerBlock(), sourceTextures)
+					.filter(arms -> arms.animations().isPresent() && !arms.weapons().isEmpty())
+					.ifPresent(arms -> viewModels.put(tfClass, arms));
 		}
 
 		if (!meshes.isEmpty()) {

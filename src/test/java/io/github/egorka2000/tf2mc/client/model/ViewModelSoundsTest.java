@@ -1,6 +1,8 @@
 package io.github.egorka2000.tf2mc.client.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
@@ -71,5 +73,12 @@ class ViewModelSoundsTest {
 		sounds.advance(null, 0.0F);
 
 		assertEquals(List.of("Back", "Forward"), names(sounds.advance(FIRE, 0.9F)));
+	}
+
+	@Test
+	void reloadSoundsAreLeftToServer() {
+		assertTrue(ViewModelSounds.isReload("Weapon_Shotgun.Reload"));
+		assertTrue(ViewModelSounds.isReload("Weapon_Scatter_Gun.WorldReload"));
+		assertFalse(ViewModelSounds.isReload("Weapon_ShotgunEngineer.Cock_Back"));
 	}
 }

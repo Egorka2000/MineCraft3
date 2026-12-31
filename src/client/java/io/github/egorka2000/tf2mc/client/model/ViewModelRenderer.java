@@ -2,7 +2,6 @@ package io.github.egorka2000.tf2mc.client.model;
 
 import java.util.Locale;
 import java.util.Optional;
-import java.util.Set;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -12,7 +11,6 @@ import io.github.egorka2000.tf2mc.sourcemodel.AnimationSet;
 import io.github.egorka2000.tf2mc.sourcemodel.Pose;
 import io.github.egorka2000.tf2mc.team.Teams;
 import io.github.egorka2000.tf2mc.team.TfTeam;
-import io.github.egorka2000.tf2mc.weapon.Tf2Sounds;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -27,7 +25,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 
 /**
- * Руки Soldier с оружием мода от первого лица из расширительного пака вместо руки Стива.
+ * Руки класса с оружием мода от первого лица из расширительного пака вместо руки Стива.
  *
  * <p>Модель рук TF2 стоит началом координат в глазах игрока и смотрит по оси x Source — так же,
  * как модель персонажа после анимации, поэтому годится тот же перевод в оси Minecraft. TF2 рисует
@@ -50,8 +48,7 @@ public final class ViewModelRenderer {
 	private static void play(Minecraft minecraft, LocalPlayer player, String name) {
 		Identifier id = Tf2Mc.id(name.toLowerCase(Locale.ROOT));
 
-		// Звуки заряжания играет сервер, когда патрон попал в обойму: из анимации рук они прозвучали бы дважды.
-		if (Set.of(Tf2Sounds.ROCKET_LAUNCHER_RELOAD.location(), Tf2Sounds.SHOTGUN_RELOAD.location()).contains(id) || minecraft.getSoundManager().getSoundEvent(id) == null) {
+		if (ViewModelSounds.isReload(name) || minecraft.getSoundManager().getSoundEvent(id) == null) {
 			return;
 		}
 
@@ -68,9 +65,9 @@ public final class ViewModelRenderer {
 			FirstPersonHandsAndItemsRenderState hands) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
-		Optional<SourceModels.PlayerMesh> model = ClassModels.viewModel();
+		Optional<SourceModels.PlayerMesh> model = player == null ? Optional.empty() : PlayerClasses.get(player).flatMap(ClassModels::viewModel);
 
-		if (player == null || model.isEmpty() || PlayerClasses.get(player).isEmpty() || playerState.avatarRenderState == null || hands.isScoping) {
+		if (player == null || model.isEmpty() || playerState.avatarRenderState == null || hands.isScoping) {
 			return false;
 		}
 

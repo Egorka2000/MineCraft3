@@ -36,4 +36,9 @@ class PelletSpreadTest {
 		assertArrayEquals(new double[] {SPREAD, SPREAD}, PelletSpread.offsets(2, SPREAD, () -> 1.0)[1], 1e-12);
 		assertArrayEquals(new double[] {-SPREAD, -SPREAD}, PelletSpread.offsets(2, SPREAD, () -> 0.0)[1], 1e-12);
 	}
+
+	@Test
+	void firstPelletSpreadsWhenNotAccurate() {
+		assertArrayEquals(new double[] {SPREAD, SPREAD}, PelletSpread.offsets(1, SPREAD, false, () -> 1.0)[0], 1e-12);
+	}
 }

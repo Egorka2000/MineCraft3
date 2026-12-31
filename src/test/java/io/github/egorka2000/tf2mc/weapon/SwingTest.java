@@ -70,4 +70,10 @@ class SwingTest {
 
 		assertTrue(state.canSwing());
 	}
+
+	@Test
+	void batMatchesVerifiedNumbers() {
+		// docs/05-sources.md: удар раз в 0,5 с, через 0,2 с после замаха.
+		assertEquals(new Swing.Rules(10, 4, 10), Swing.Rules.BAT);
+	}
 }
