@@ -1,7 +1,7 @@
 package io.github.egorka2000.tf2mc.weapon;
 
 /**
- * Обойма и запас оружия с перезарядкой по одному патрону. Чистая логика без классов игры:
+ * Обойма и запас оружия с перезарядкой по одному патрону или сразу всей обоймой. Чистая логика без классов игры:
  * время считается в тиках, один вызов {@link #tick} — один тик сервера.
  *
  * <p>Перезарядка начинается сама, когда обойма неполная, запас не пуст и пауза после выстрела
@@ -29,20 +29,22 @@ public record Magazine(int clip, int reserve, int fireCooldown, int reloadTicks,
 	 * @param firstReloadTicks время заряжания первого патрона, тики
 	 * @param nextReloadTicks  время заряжания каждого следующего, тики
 	 * @param deployTicks      сколько тиков оружие достаётся: до конца нельзя ни стрелять, ни заряжать
+	 * @param wholeClip        перезарядка наполняет обойму разом, а не по одному патрону; её время — {@code firstReloadTicks}
 	 */
-	public record Rules(int clipSize, int reserveSize, int fireInterval, int firstReloadTicks, int nextReloadTicks, int deployTicks) {
+	public record Rules(int clipSize, int reserveSize, int fireInterval, int firstReloadTicks, int nextReloadTicks, int deployTicks,
+			boolean wholeClip) {
 		/**
 		 * Ракетница Soldier: обойма 4, запас 20, выстрел раз в 0,8 с, первая ракета заряжается
 		 * 0,92 с, следующие по 0,8 с; достаётся, как всё оружие TF2, за 0,5 с. Источник — docs/05-sources.md.
 		 */
-		public static final Rules ROCKET_LAUNCHER = new Rules(4, 20, 16, 18, 16, 10);
+		public static final Rules ROCKET_LAUNCHER = new Rules(4, 20, 16, 18, 16, 10, false);
 
 		/**
 		 * Дробовик Soldier: обойма 6, запас 32, выстрел раз в 0,625 с, первый патрон заряжается
 		 * 1,005 с, следующие по 0,51 с, достаётся за 0,5 с. Источник — docs/05-sources.md. Пауза
 		 * 0,625 с — 12,5 тика; тики целые, берётся 13.
 		 */
-		public static final Rules SHOTGUN = new Rules(6, 32, 13, 20, 10, 10);
+		public static final Rules SHOTGUN = new Rules(6, 32, 13, 20, 10, 10, false);
 
 		/** Полная обойма и полный запас. */
 		public Magazine full() {
@@ -67,7 +69,7 @@ public record Magazine(int clip, int reserve, int fireCooldown, int reloadTicks,
 		return new Magazine(clip - 1, reserve, rules.fireInterval(), 0, 0);
 	}
 
-	/** Один тик: идёт пауза после выстрела, затем перезарядка по одному патрону. */
+	/** Один тик: идёт пауза после выстрела, затем перезарядка: по одному патрону или вся обойма разом. */
 	public Magazine tick(Rules rules) {
 		if (fireCooldown > 0) {
 			return new Magazine(clip, reserve, fireCooldown - 1, 0, 0);
@@ -86,7 +88,8 @@ public record Magazine(int clip, int reserve, int fireCooldown, int reloadTicks,
 			return new Magazine(clip, reserve, 0, reloadTicks - 1, reloadedInRow);
 		}
 
-		return new Magazine(clip + 1, reserve - 1, 0, 0, reloadedInRow + 1);
+		int loaded = rules.wholeClip() ? Math.min(rules.clipSize() - clip, reserve) : 1;
+		return new Magazine(clip + loaded, reserve - loaded, 0, 0, reloadedInRow + 1);
 	}
 
 	/**

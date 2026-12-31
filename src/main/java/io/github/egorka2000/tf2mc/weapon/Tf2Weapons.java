@@ -1,6 +1,7 @@
 package io.github.egorka2000.tf2mc.weapon;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import io.github.egorka2000.tf2mc.Tf2Mc;
@@ -33,8 +34,23 @@ public final class Tf2Weapons {
 	/** Тип урона от оружия ближнего боя: так же в обход брони, без ванильного отбрасывания и без паузы между попаданиями. */
 	public static final ResourceKey<DamageType> MELEE = ResourceKey.create(Registries.DAMAGE_TYPE, Tf2Mc.id("melee"));
 
-	/** Оружие с обоймой, которое выдаётся классу: основное, затем второе. */
-	public static final List<ClipWeapon> CLIP_WEAPONS = List.of(RocketLauncher.WEAPON, Shotgun.WEAPON);
+	/**
+	 * Оружие класса.
+	 *
+	 * @param clip  оружие с обоймой: основное, затем второе
+	 * @param melee оружие ближнего боя
+	 */
+	public record Loadout(List<ClipWeapon> clip, MeleeWeapon melee) {
+	}
+
+	private static final Map<TfClass, Loadout> LOADOUTS = Map.of(
+			TfClass.SOLDIER, new Loadout(List.of(RocketLauncher.WEAPON, Shotgun.WEAPON), Shovel.WEAPON));
+
+	/** Всё оружие с обоймой, всех классов. */
+	public static final List<ClipWeapon> CLIP_WEAPONS = LOADOUTS.values().stream().flatMap(loadout -> loadout.clip().stream()).toList();
+
+	/** Всё оружие ближнего боя, всех классов. */
+	public static final List<MeleeWeapon> MELEE_WEAPONS = LOADOUTS.values().stream().map(Loadout::melee).toList();
 
 	private static final ResourceKey<EntityType<?>> ROCKET_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Tf2Mc.id("rocket"));
 
@@ -56,7 +72,7 @@ public final class Tf2Weapons {
 	public static void register() {
 		Tf2Sounds.register();
 		CLIP_WEAPONS.forEach(ClipWeapon::register);
-		Shovel.WEAPON.register();
+		MELEE_WEAPONS.forEach(MeleeWeapon::register);
 	}
 
 	/**
@@ -64,16 +80,18 @@ public final class Tf2Weapons {
 	 * появится на шаге 14б: пока Scout без оружия.
 	 */
 	public static void equip(ServerPlayer player, TfClass tfClass) {
-		if (tfClass == TfClass.SOLDIER) {
-			CLIP_WEAPONS.forEach(weapon -> weapon.equip(player));
-			Shovel.WEAPON.equip(player);
+		Loadout loadout = LOADOUTS.get(tfClass);
+
+		if (loadout != null) {
+			loadout.clip().forEach(weapon -> weapon.equip(player));
+			loadout.melee().equip(player);
 		}
 	}
 
 	/** Забирает у игрока оружие класса и боезапас. */
 	public static void unequip(ServerPlayer player) {
 		CLIP_WEAPONS.forEach(weapon -> weapon.unequip(player));
-		Shovel.WEAPON.unequip(player);
+		MELEE_WEAPONS.forEach(weapon -> weapon.unequip(player));
 	}
 
 	/**
@@ -91,9 +109,9 @@ public final class Tf2Weapons {
 		return any;
 	}
 
-	/** К какому оружию относятся команды боезапаса: в руке, а если в руке не оружие с обоймой — основное. */
+	/** К какому оружию относятся команды боезапаса: в руке, а если в руке не оружие с обоймой — основное оружие класса. */
 	public static ClipWeapon ammoTarget(Player player) {
-		return held(player).orElse(RocketLauncher.WEAPON);
+		return held(player).orElseGet(() -> PlayerClasses.get(player).map(LOADOUTS::get).map(loadout -> loadout.clip().getFirst()).orElse(RocketLauncher.WEAPON));
 	}
 
 	/** Оружие с обоймой в основной руке игрока; пусто, если там другое. */

@@ -43,8 +43,10 @@ public final class SourceModels {
 	/** Оружие Soldier в руках, от третьего лица. */
 	public static final String ROCKET_LAUNCHER = "models/weapons/c_models/c_rocketlauncher/c_rocketlauncher";
 
-	/** Руки Soldier от первого лица; анимации — в подключённом {@code c_soldier_animations.mdl}. */
-	public static final String SOLDIER_ARMS = "models/weapons/c_models/c_soldier_arms";
+	/** Руки класса от первого лица; анимации — в подключённом {@code c_<класс>_animations.mdl}. */
+	public static String arms(TfClass tfClass) {
+		return "models/weapons/c_models/c_" + tfClass.id() + "_arms";
+	}
 
 	/** Ракета Soldier в полёте. */
 	public static final String ROCKET = "models/weapons/w_models/w_rocket";

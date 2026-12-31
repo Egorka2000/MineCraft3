@@ -180,4 +180,34 @@ class MagazineTest {
 	void negativeStateIsRejected() {
 		assertThrows(IllegalArgumentException.class, () -> new Magazine(-1, 0, 0, 0, 0));
 	}
+
+	/** Выдуманные числа: проверяется правило, а не оружие. */
+	private static final Magazine.Rules WHOLE = new Magazine.Rules(5, 9, 2, 4, 4, 10, true);
+
+	@Test
+	void wholeClipReloadFillsAtOnce() {
+		Magazine state = new Magazine(1, 9, 0, 0, 0);
+
+		for (int i = 0; i < 4; i++) {
+			assertEquals(1, state.clip());
+			state = state.tick(WHOLE);
+		}
+
+		// Вся обойма разом: из запаса ушло ровно недостающее.
+		assertEquals(5, state.clip());
+		assertEquals(5, state.reserve());
+		assertEquals(WeaponAction.RELOAD_END, WeaponAction.reload(state, state.tick(WHOLE)));
+	}
+
+	@Test
+	void wholeClipReloadTakesWhatIsLeft() {
+		Magazine state = new Magazine(1, 2, 0, 0, 0);
+
+		for (int i = 0; i < 20; i++) {
+			state = state.tick(WHOLE);
+		}
+
+		assertEquals(3, state.clip());
+		assertEquals(0, state.reserve());
+	}
 }
